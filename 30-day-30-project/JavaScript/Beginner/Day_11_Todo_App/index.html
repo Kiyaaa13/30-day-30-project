@@ -1,0 +1,230 @@
+<!-- Day 11: Todo App - index.html -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✅ Todo App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .todo-app {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            padding: 30px;
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        input {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        button:hover {
+            background: #764ba2;
+        }
+        
+        #todo-list {
+            list-style: none;
+        }
+        
+        .todo-item {
+            background: #f5f5f5;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .todo-item.completed {
+            opacity: 0.6;
+            text-decoration: line-through;
+        }
+        
+        .todo-text {
+            flex: 1;
+            cursor: pointer;
+        }
+        
+        .todo-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .delete-btn {
+            background: #ff6b6b;
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        
+        .delete-btn:hover {
+            background: #ff5252;
+        }
+        
+        .stats {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="todo-app">
+        <h1>✅ Todo App</h1>
+        
+        <div class="input-group">
+            <input 
+                type="text" 
+                id="input" 
+                placeholder="Add a new todo..."
+                autocomplete="off"
+            >
+            <button id="add-btn">Add</button>
+        </div>
+        
+        <ul id="todo-list"></ul>
+        
+        <div class="stats">
+            <p>Total: <span id="total">0</span> | Completed: <span id="completed">0</span></p>
+        </div>
+    </div>
+    
+    <script>
+        const input = document.querySelector('#input');
+        const addBtn = document.querySelector('#add-btn');
+        const todoList = document.querySelector('#todo-list');
+        const totalSpan = document.querySelector('#total');
+        const completedSpan = document.querySelector('#completed');
+        
+        // Load todos from localStorage
+        let todos = JSON.parse(localStorage.getItem('todos')) || [];
+        
+        // Render initial todos
+        renderTodos();
+        
+        // Add todo on button click
+        addBtn.addEventListener('click', addTodo);
+        
+        // Add todo on Enter key
+        input.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addTodo();
+        });
+        
+        function addTodo() {
+            const text = input.value.trim();
+            
+            if (!text) {
+                alert('Please enter a todo!');
+                return;
+            }
+            
+            const todo = {
+                id: Date.now(),
+                text: text,
+                completed: false
+            };
+            
+            todos.push(todo);
+            saveTodos();
+            renderTodos();
+            input.value = '';
+            input.focus();
+        }
+        
+        function deleteTodo(id) {
+            todos = todos.filter(todo => todo.id !== id);
+            saveTodos();
+            renderTodos();
+        }
+        
+        function toggleTodo(id) {
+            todos = todos.map(todo =>
+                todo.id === id ? {...todo, completed: !todo.completed} : todo
+            );
+            saveTodos();
+            renderTodos();
+        }
+        
+        function renderTodos() {
+            todoList.innerHTML = '';
+            
+            todos.forEach(todo => {
+                const li = document.createElement('li');
+                li.className = `todo-item ${todo.completed ? 'completed' : ''}`;
+                
+                li.innerHTML = `
+                    <span class="todo-text">${todo.text}</span>
+                    <button class="delete-btn" onclick="deleteTodo(${todo.id})">Delete</button>
+                `;
+                
+                li.querySelector('.todo-text').addEventListener('click', () => {
+                    toggleTodo(todo.id);
+                });
+                
+                todoList.appendChild(li);
+            });
+            
+            updateStats();
+        }
+        
+        function updateStats() {
+            totalSpan.textContent = todos.length;
+            completedSpan.textContent = todos.filter(t => t.completed).length;
+        }
+        
+        function saveTodos() {
+            localStorage.setItem('todos', JSON.stringify(todos));
+        }
+    </script>
+</body>
+</html>
